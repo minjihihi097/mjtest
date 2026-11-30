@@ -21,7 +21,7 @@ variables:
 - name: ResourceGroupLocation
   value: AustraliaEast
 - name: TemplateStorageAccountName
-  value: waptemplates01sac
+  value: blobjapneasemj
 - name: StorageContainerName
   value: iac
 
@@ -56,7 +56,7 @@ stages:
                   buildType: current
                   artifactName: 'SQLManagedInstance1'
                   targetPath: '$(Pipeline.Workspace)/SQLManagedInstance1'
-
+f
               - task: AzurePowerShell@5
                 displayName: 'Validate ARM Template'
                 inputs:
