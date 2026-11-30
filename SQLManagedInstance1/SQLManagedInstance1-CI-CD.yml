@@ -19,7 +19,7 @@ variables:
 - name: TemplateFile
   value: $(Pipeline.Workspace)/SQLManagedInstance1/Deployment.json
 - name: ResourceGroupLocation
-  value: AustraliaEast
+  value: japanEast
 - name: TemplateStorageAccountName
   value: blobjapneasemj
 - name: StorageContainerName
