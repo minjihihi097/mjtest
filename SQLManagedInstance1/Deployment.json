@@ -13,6 +13,9 @@
         },
         "sqlManagedInstanceParams": {
             "type": "object"
+        },
+        "sqlAdministratorLoginPassword": {
+            "type": "securestring"
         }
     },
     "variables": {
