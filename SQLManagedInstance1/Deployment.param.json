@@ -78,7 +78,7 @@
             "value": "https://blobjapneasemj.blob.core.windows.net/iac/"
         },
         "_artifactsLocationSasToken": {
-            "value": "?sv=2026-02-06&ss=bfqt&srt=sco&sp=rwdlacupiytfx&se=2027-01-08T23:59:33Z&st=2026-11-29T15:44:33Z&spr=https,http&sig=zyyWyT%2B%2F4wLb2FgbisVcSSLnVL3RTyE8uF7qvwZIQ9Y%3D"
+            "value": "?sp=racwdli&st=2026-11-28T16:40:12Z&se=2027-01-02T00:55:12Z&sv=2026-02-06&sr=c&sig=PbXHbY%2Bj3%2FneKelFO7mAhqCna45O14fK0UaIuAErlWk%3D"
         }
     }
 }
