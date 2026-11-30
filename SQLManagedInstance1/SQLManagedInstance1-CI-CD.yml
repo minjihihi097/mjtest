@@ -6,7 +6,7 @@ trigger:
       - main
   paths:
     include:
-      - Patterns/SQLManagedInstance1
+      - SQLManagedInstance1
 
 pool:
   vmImage: windows-latest
@@ -34,7 +34,7 @@ stages:
         - task: PublishPipelineArtifact@1
           displayName: 'Publish Pipeline Artifact'
           inputs:
-            targetPath: '$(Build.SourcesDirectory)/Patterns/SQLManagedInstance1'
+            targetPath: '$(Build.SourcesDirectory)/SQLManagedInstance1'
             artifact: SQLManagedInstance1
 
 - stage: 'DEV_Validation'
