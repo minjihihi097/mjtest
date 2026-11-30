@@ -1,0 +1,248 @@
+{
+    "$schema": "https://schema.management.azure.com/schemas/2018-05-01/subscriptionDeploymentTemplate.json#",
+    "contentVersion": "1.0.0.0",
+    "parameters": {
+        "_artifactsLocation": {
+            "type": "string"
+        },
+        "_artifactsLocationSasToken": {
+            "type": "string"
+        },
+        "globalParams": {
+            "type": "object"
+        },
+        "sqlManagedInstanceParams": {
+            "type": "object"
+        },
+        "sqlAdministratorLoginPassword": {
+            "type": "securestring"
+        }
+    },
+    "variables": {
+        "sqlManagedInstanceTemplateUri": "[uri(parameters('_artifactsLocation'), concat('Templates/SQL/ManagedInstances/ManagedInstance/Latest/deployment.json', parameters('_artifactsLocationSasToken')))]",
+        "sqlMIAdvancedThreatProtectionTemplateUri": "[uri(parameters('_artifactsLocation'), concat('Templates/SQL/ManagedInstances/AdvancedThreatProtectionSettings/Latest/deployment.json', parameters('_artifactsLocationSasToken')))]",
+        "sqlMIAzureADOnlyAuthTemplateUri": "[uri(parameters('_artifactsLocation'), concat('Templates/SQL/ManagedInstances/azureADOnlyAuthentications/Latest/deployment.json', parameters('_artifactsLocationSasToken')))]",
+        "sqlMIEncryptionProtectorTemplateUri": "[uri(parameters('_artifactsLocation'), concat('Templates/SQL/ManagedInstances/EncryptionProtector/Latest/deployment.json', parameters('_artifactsLocationSasToken')))]",
+        "sqlMIKeysTemplateUri": "[uri(parameters('_artifactsLocation'), concat('Templates/SQL/ManagedInstances/Keys/Latest/deployment.json', parameters('_artifactsLocationSasToken')))]",
+        "sqlMISecurityAlertPoliciesTemplateUri": "[uri(parameters('_artifactsLocation'), concat('Templates/SQL/ManagedInstances/SecurityAlertPolicies/Latest/deployment.json', parameters('_artifactsLocationSasToken')))]",
+        "authorizationTemplateUri": "[uri(parameters('_artifactsLocation'), concat('Templates/Authorization/RoleAssignments/Latest/deployment.json', parameters('_artifactsLocationSasToken')))]",
+        "sqlMIVulnerabilityAssessmentsTemplateUri": "[uri(parameters('_artifactsLocation'), concat('Templates/SQL/ManagedInstances/VulnerabilityAssessments/Latest/deployment.json', parameters('_artifactsLocationSasToken')))]"
+    },
+    "resources": [
+        {
+            "type": "Microsoft.Resources/deployments",
+            "apiVersion": "2026-06-01",
+            "name": "[concat('Deploy-', parameters('sqlManagedInstanceParams').managedInstances[copyIndex()].name)]",
+            "condition": "[parameters('sqlManagedInstanceParams').managedInstances[copyIndex()].deploy]",
+            "resourceGroup": "[parameters('globalParams').resourceGroup]",
+            "dependsOn": [],
+            "properties": {
+                "mode": "Incremental",
+                "parameters": {
+                    "name": { "value": "[parameters('sqlManagedInstanceParams').managedInstances[copyIndex()].name]" },
+                    "location": { "value": "[parameters('globalParams').location]" },
+                    "tags": { "value": "[union(parameters('globalParams').tags, parameters('sqlManagedInstanceParams').managedInstances[copyIndex()].tags)]" },
+                    "administratorLoginPassword": { "value": "[parameters('sqlAdministratorLoginPassword')]" },
+                    "collation": { "value": "[parameters('sqlManagedInstanceParams').managedInstances[copyIndex()].collation]" },
+                    "databaseFormat": { "value": "[parameters('sqlManagedInstanceParams').managedInstances[copyIndex()].databaseFormat]" },
+                    "isGeneralPurposeV2": { "value": "[parameters('sqlManagedInstanceParams').managedInstances[copyIndex()].isGeneralPurposeV2]" },
+                    "maintenanceWindow": { "value": "[concat('/subscriptions/',parameters('globalParams').subscriptionID,'/providers/Microsoft.Maintenance/publicMaintenanceConfigurations/',parameters('sqlManagedInstanceParams').managedInstances[copyIndex()].maintenanceWindow)]" },
+                    "proxyOverride": { "value": "[parameters('sqlManagedInstanceParams').managedInstances[copyIndex()].proxyOverride]" },
+                    "publicDataEndpointEnabled": { "value": "[parameters('sqlManagedInstanceParams').managedInstances[copyIndex()].publicDataEndpointEnabled]" },
+                    "requestedBackupStorageRedundancy": { "value": "[parameters('sqlManagedInstanceParams').managedInstances[copyIndex()].requestedBackupStorageRedundancy]" },
+                    "sku": { "value": "[parameters('sqlManagedInstanceParams').managedInstances[copyIndex()].sku]" },
+                    "storageSizeInGB": { "value": "[parameters('sqlManagedInstanceParams').managedInstances[copyIndex()].storageSizeInGB]" },
+                    "subnetID": { "value": "[concat('/subscriptions/',parameters('globalParams').subscriptionId,'/resourceGroups/',parameters('sqlManagedInstanceParams').managedInstances[copyIndex()].networkResourceGroup,'/providers/Microsoft.Network/virtualNetworks/',parameters('sqlManagedInstanceParams').managedInstances[copyIndex()].vNetName,'/subnets/',parameters('sqlManagedInstanceParams').managedInstances[copyIndex()].subnetName)]" },
+                    "vCores": { "value": "[parameters('sqlManagedInstanceParams').managedInstances[copyIndex()].vCores]" },
+                    "zoneRedundant": { "value": "[parameters('sqlManagedInstanceParams').managedInstances[copyIndex()].zoneRedundant]" }
+                },
+                "templateLink": {
+                    "uri": "[variables('sqlManagedInstanceTemplateUri')]"
+                }
+            },
+            "copy": {
+                "name": "sqlManagedInstanceCopy",
+                "count": "[length(parameters('sqlManagedInstanceParams').managedInstances)]"
+            }
+        },
+        {
+            "type": "Microsoft.Resources/deployments",
+            "apiVersion": "2026-06-01",
+            "name": "[concat(parameters('sqlManagedInstanceParams').managedInstances[copyIndex()].name,'-ATP')]",
+            "condition": "[parameters('sqlManagedInstanceParams').managedInstances[copyIndex()].deploy]",
+            "resourceGroup": "[parameters('globalParams').resourceGroup]",
+            "dependsOn": [
+                "sqlManagedInstanceCopy"
+            ],
+            "properties": {
+                "mode": "Incremental",
+                "parameters": {
+                    "name": { "value": "[parameters('sqlManagedInstanceParams').managedInstances[copyIndex()].name]" }
+                },
+                "templateLink": {
+                    "uri": "[variables('sqlMIAdvancedThreatProtectionTemplateUri')]"
+                }
+            },
+            "copy": {
+                "name": "sqlManagedInstanceATPCopy",
+                "count": "[length(parameters('sqlManagedInstanceParams').managedInstances)]"
+            }
+        },
+        {
+            "type": "Microsoft.Resources/deployments",
+            "apiVersion": "2026-06-01",
+            "condition": "[and(parameters('sqlManagedInstanceParams').managedInstances[copyIndex()].deploy, parameters('sqlManagedInstanceParams').managedInstances[copyIndex()].azureADOnlyAuthentication)]",
+            "name": "[concat(parameters('sqlManagedInstanceParams').managedInstances[copyIndex()].name,'-EntraOnlyAuth')]",
+            "resourceGroup": "[parameters('globalParams').resourceGroup]",
+            "dependsOn": [
+                "sqlManagedInstanceCopy"
+            ],
+            "properties": {
+                "mode": "Incremental",
+                "parameters": {
+                    "name": { "value": "[parameters('sqlManagedInstanceParams').managedInstances[copyIndex()].name]" },
+                    "azureADOnlyAuthentication": { "value": "[parameters('sqlManagedInstanceParams').managedInstances[copyIndex()].azureADOnlyAuthentication]" }
+                },
+                "templateLink": {
+                    "uri": "[variables('sqlMIAzureADOnlyAuthTemplateUri')]"
+                }
+            },
+            "copy": {
+                "name": "sqlManagedInstanceEntraCopy",
+                "count": "[length(parameters('sqlManagedInstanceParams').managedInstances)]"
+            }
+        },
+        {
+            "type": "Microsoft.Resources/deployments",
+            "apiVersion": "2026-06-01",
+            "name": "[concat(parameters('sqlManagedInstanceParams').managedInstances[copyIndex()].name,'-TDE')]",
+            "condition": "[parameters('sqlManagedInstanceParams').managedInstances[copyIndex()].deploy]",
+            "resourceGroup": "[parameters('globalParams').resourceGroup]",
+            "dependsOn": [
+                "sqlManagedInstanceATPCopy"
+            ],
+            "properties": {
+                "mode": "Incremental",
+                "parameters": {
+                    "name": { "value": "[parameters('sqlManagedInstanceParams').managedInstances[copyIndex()].name]" },
+                    "serverKeyName": { "value": "[parameters('sqlManagedInstanceParams').managedInstances[copyIndex()].serverKeyName]" },
+                    "serverKeyType": { "value": "[parameters('sqlManagedInstanceParams').managedInstances[copyIndex()].serverKeyType]" },
+                    "autoRotationEnabled": { "value": "[parameters('sqlManagedInstanceParams').managedInstances[copyIndex()].autoRotationEnabled]" }
+                },
+                "templateLink": {
+                    "uri": "[variables('sqlMIEncryptionProtectorTemplateUri')]"
+                }
+            },
+            "copy": {
+                "name": "sqlManagedInstanceTDECopy",
+                "count": "[length(parameters('sqlManagedInstanceParams').managedInstances)]"
+            }
+        },
+        {
+            "type": "Microsoft.Resources/deployments",
+            "apiVersion": "2026-06-01",
+            "name": "[concat(parameters('sqlManagedInstanceParams').managedInstances[copyIndex()].name,'-Keys')]",
+            "condition": "[and(parameters('sqlManagedInstanceParams').managedInstances[copyIndex()].deploy, not(equals(parameters('sqlManagedInstanceParams').managedInstances[copyIndex()].keyName, 'ServiceManaged')))]",
+            "resourceGroup": "[parameters('globalParams').resourceGroup]",
+            "dependsOn": [
+                "sqlManagedInstanceTDECopy"
+            ],
+            "properties": {
+                "mode": "Incremental",
+                "parameters": {
+                    "name": { "value": "[parameters('sqlManagedInstanceParams').managedInstances[copyIndex()].name]" },
+                    "keyName": { "value": "[parameters('sqlManagedInstanceParams').managedInstances[copyIndex()].keyName]" },
+                    "serverKeyType": { "value": "[parameters('sqlManagedInstanceParams').managedInstances[copyIndex()].serverKeyType]" }
+                },
+                "templateLink": {
+                    "uri": "[variables('sqlMIKeysTemplateUri')]"
+                }
+            },
+            "copy": {
+                "name": "sqlManagedInstanceKeysCopy",
+                "count": "[length(parameters('sqlManagedInstanceParams').managedInstances)]"
+            }
+        },
+        {
+            "type": "Microsoft.Resources/deployments",
+            "apiVersion": "2026-06-01",
+            "name": "[concat(parameters('sqlManagedInstanceParams').managedInstances[copyIndex()].name,'-SecurityAlertPolicies')]",
+            "condition": "[parameters('sqlManagedInstanceParams').managedInstances[copyIndex()].deploy]",
+            "resourceGroup": "[parameters('globalParams').resourceGroup]",
+            "dependsOn": [
+                "sqlMInfrastructureAuthorisations"
+            ],
+            "properties": {
+                "mode": "Incremental",
+                "parameters": {
+                    "name": { "value": "[parameters('sqlManagedInstanceParams').managedInstances[copyIndex()].name]" },
+                    "state": { "value": "[parameters('sqlManagedInstanceParams').managedInstances[copyIndex()].alertPolicyState]" },
+                    "emailAddresses": { "value": "[parameters('sqlManagedInstanceParams').managedInstances[copyIndex()].alertPolicyEmailAddresses]" },
+                    "retentionDays": { "value": "[parameters('sqlManagedInstanceParams').managedInstances[copyIndex()].securityAlertRetentionPeriod]" },
+                    "storageEndpoint": { "value": "[parameters('sqlManagedInstanceParams').managedInstances[copyIndex()].securityAlertStorageEndpoint]" }
+                },
+                "templateLink": {
+                    "uri": "[variables('sqlMISecurityAlertPoliciesTemplateUri')]"
+                }
+            },
+            "copy": {
+                "name": "sqlManagedInstanceSecAlertsCopy",
+                "count": "[length(parameters('sqlManagedInstanceParams').managedInstances)]"
+            }
+        },
+        {
+            "type": "Microsoft.Resources/deployments",
+            "apiVersion": "2026-06-01",
+            "name": "[concat('Auth-', parameters('sqlManagedInstanceParams').managedInstances[copyIndex()].name,'-',parameters('sqlManagedInstanceParams').managedInstances[copyIndex()].vulnerabilityStorageAccount)]",
+            "condition": "[parameters('sqlManagedInstanceParams').managedInstances[copyIndex()].deploy]",
+            "dependsOn": [
+                "sqlManagedInstanceCopy"
+            ],
+            "resourceGroup": "[parameters('globalParams').resourceGroup]",
+            "properties": {
+                "mode": "Incremental",
+                "parameters": {
+                    "resourceType": { "value": "Microsoft.Storage/storageAccounts" },
+                    "description": { "value": "Grants Azure SQL Server Storage Blob Data Contributor access" },
+                    "principalId": { "value": "[reference(resourceId(parameters('globalParams').subscriptionId, parameters('globalParams').resourceGroup, 'Microsoft.Sql/managedInstances', parameters('sqlManagedInstanceParams').managedInstances[copyIndex()].name), '2022-05-01-preview', 'full').identity.principalId]" },
+                    "principalType": { "value": "servicePrincipal" },
+                    "resourceName": { "value": "[parameters('sqlManagedInstanceParams').managedInstances[copyIndex()].vulnerabilityStorageAccount]" },
+                    "roleDefinitionId": { "value": "ba92f5b4-2d11-453d-a403-e96b0029c9fe" }
+                },
+                "templateLink": {
+                    "uri": "[variables('authorizationTemplateUri')]"
+                }
+            },
+            "copy": {
+                "name": "sqlMInfrastructureAuthorisations",
+                "count": "[length(parameters('sqlManagedInstanceParams').managedInstances)]"
+            }
+        },
+        {
+            "type": "Microsoft.Resources/deployments",
+            "apiVersion": "2026-06-01",
+            "name": "[concat(parameters('sqlManagedInstanceParams').managedInstances[copyIndex()].name,'-VulnerabilityAssessments')]",
+            "condition": "[parameters('sqlManagedInstanceParams').managedInstances[copyIndex()].deploy]",
+            "resourceGroup": "[parameters('globalParams').resourceGroup]",
+            "dependsOn": [
+                "sqlManagedInstanceSecAlertsCopy"
+            ],
+            "properties": {
+                "mode": "Incremental",
+                "parameters": {
+                    "name": { "value": "[parameters('sqlManagedInstanceParams').managedInstances[copyIndex()].name]" },
+                    "recurringScansEmails": { "value": "[parameters('sqlManagedInstanceParams').managedInstances[copyIndex()].vulnerabilityAssessmentEmails]" },
+                    "storageContainerPath": { "value": "[parameters('sqlManagedInstanceParams').managedInstances[copyIndex()].vulnerabilityStorageContainerPath]" }
+                },
+                "templateLink": {
+                    "uri": "[variables('sqlMIVulnerabilityAssessmentsTemplateUri')]"
+                }
+            },
+            "copy": {
+                "name": "sqlManagedInstanceVulnerabilityAssessmentsCopy",
+                "count": "[length(parameters('sqlManagedInstanceParams').managedInstances)]"
+            }
+        }
+    ],
+    "outputs": {}
+}
