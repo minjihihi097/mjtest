@@ -76,6 +76,9 @@
         },
         "_artifactsLocation": {
             "value": "https://waptemplates01sac.blob.core.windows.net/iac/"
+        },
+        "_artifactsLocationSasToken": {
+            "value": "?sv=2026-02-06&ss=bfqt&srt=sco&sp=rwdlacupiytfx&se=2027-01-08T23:59:33Z&st=2026-11-29T15:44:33Z&spr=https,http&sig=zyyWyT%2B%2F4wLb2FgbisVcSSLnVL3RTyE8uF7qvwZIQ9Y%3D"
         }
     }
 }
