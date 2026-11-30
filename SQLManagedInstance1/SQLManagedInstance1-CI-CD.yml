@@ -9,7 +9,7 @@ trigger:
       - Patterns/SQLManagedInstance1
 
 pool:
-  name: GitHub-hosted Agents
+  vmImage: windows-latest
 
 lockBehavior: sequential
 
