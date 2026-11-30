@@ -59,7 +59,7 @@ stages:
               - task: AzurePowerShell@5
                 displayName: 'Validate ARM Template'
                 inputs:
-                  azureSubscription: 'IaCPatternsLegacy'
+                  azureSubscription: 'github.com_minjihihi097'
                   pwsh: true
                   ScriptType: 'FilePath'
                   ScriptPath: '$(Pipeline.Workspace)/SQLManagedInstance1/Scripts/deploy-toAzure.ps1'
@@ -89,7 +89,7 @@ stages:
               - task: AzurePowerShell@5
                 displayName: 'Deploy SQLManagedInstance1 to Dev Environment'
                 inputs:
-                  azureSubscription: 'IaCPatternsLegacy'
+                  azureSubscription: 'github.com_minjihihi097'
                   pwsh: true
                   ScriptType: 'FilePath'
                   ScriptPath: '$(Pipeline.Workspace)/SQLManagedInstance1/Scripts/deploy-toAzure.ps1'
