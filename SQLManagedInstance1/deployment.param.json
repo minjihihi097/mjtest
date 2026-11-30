@@ -1,0 +1,81 @@
+{
+    "$schema": "https://schema.management.azure.com/schemas/2019-04-01/deploymentParameters.json#",
+    "contentVersion": "1.0.0.0",
+    "parameters": {
+        "globalParams": {
+            "value": {
+                "subscriptionId": "3732c28c-8826-4e4c-860b-217e8dfb09b7",
+                "resourceGroup": "free",
+                "location": "japan east",
+                "tags": {
+                    "Application": "ARM Deployment Test",
+                    "ApplicationSubsystem": "NA",
+                    "BackupRequired": "No",
+                    "BusinessDivision": "Infrastructure Operations",
+                    "BusinessUnit": "Infrastructure Systems",
+                    "CertifiedDR": "No",
+                    "CostCode": "245325",
+                    "Environment": "DEV",
+                    "EOLExpectancy": "NA",
+                    "InfrastructureType": "Cloud",
+                    "InternetFacing": "No",
+                    "PatchExclusion": "NA",
+                    "PatchGroup": "NA",
+                    "Portfolio": "Technology",
+                    "SharedApplication": "No",
+                    "ShutdownTime": "NA",
+                    "StartupTime": "NA",
+                    "SupportTeam": "KIT Infrastructure Platforms - Wintel",
+                    "SystemAvailabilityRequirements": "Always Required",
+                    "SystemClass": "3",
+                    "SystemReviewDate": "NA"
+                }
+            }
+        },
+        "sqlManagedInstanceParams": {
+            "value": {
+                "managedInstances": [
+                    {
+                        "name": "free-sql-mi-0847736",
+                        "deploy": true,
+                        "tags": {},
+                        "collation": "SQL_Latin1_General_CP1_CI_AS",
+                        "databaseFormat": "SQLServer2025",
+                        "isGeneralPurposeV2": true,
+                        "maintenanceWindow": "SQL_Default",
+                        "proxyOverride": "Redirect",
+                        "publicDataEndpointEnabled": false,
+                        "requestedBackupStorageRedundancy": "Local",
+                        "sku": {
+                            "name": "GP_Gen5"
+                        } ,
+                        "storageSizeInGB": 64,
+                        "networkResourceGroup": "free",
+                        "vnetName": "vnet-free-sql-mi-0847736",
+                        "subnetName": "ManagedInstance",
+                        "vCores": 4,
+                        "zoneRedundant": false,
+                        "azureADOnlyAuthentication": false,
+                        "serverKeyName": "ServiceManaged",
+                        "serverKeyType": "ServiceManaged",
+                        "autoRotationEnabled": false,
+                        "keyName": "ServiceManaged",
+                        "alertPolicyState": "Enabled",
+                        "alertPolicyEmailAddresses": "minjich@mjrealcorp.onmicrosoft.com",
+                        "securityAlertRetentionPeriod": 0,
+                        "securityAlertStorageEndpoint": "https://blobjapneasemj.blob.core.windows.net/",
+                        "vulnerabilityStorageAccount": "blobjapneasemj",
+                        "vulnerabilityStorageContainerPath": "https://blobjapneasemj.blob.core.windows.net/vulnerability-assessment/",
+                        "vulnerabilityAssessmentEmails": "minjich@mjrealcorp.onmicrosoft.com"
+                    }
+                ]
+            }
+        },
+        "sqlAdministratorLoginPassword": {
+           "value":"Abc1234567890123!"
+        },
+        "_artifactsLocation": {
+            "value": "https://waptemplates01sac.blob.core.windows.net/iac/"
+        }
+    }
+}
