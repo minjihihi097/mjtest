@@ -1,0 +1,97 @@
+{
+    "$schema": "https://schema.management.azure.com/schemas/2018-05-01/subscriptionDeploymentTemplate.json#",
+    "contentVersion": "1.0.0.0",
+    "parameters": {
+        "_artifactsLocation": {
+            "type": "string"
+        },
+        "_artifactsLocationSasToken": {
+            "type": "string"
+        },
+        "globalParams": {
+            "type": "object"
+        },
+        "sqlManagedInstanceParams": {
+            "type": "object"
+        },
+        "sqlAdministratorLoginPassword": {
+            "type": "securestring"
+        }
+    },
+    "variables": {
+        "sqlMISecurityAlertPoliciesTemplateUri": "[uri(parameters('_artifactsLocation'), concat('Templates/SQL/ManagedInstances/SecurityAlertPolicies/Latest/deployment.json', parameters('_artifactsLocationSasToken')))]",
+        "sqlMIVulnerabilityAssessmentsTemplateUri": "[uri(parameters('_artifactsLocation'), concat('Templates/SQL/ManagedInstances/VulnerabilityAssessments/Latest/deployment.json', parameters('_artifactsLocationSasToken')))]"
+    },
+    "resources": [
+        {
+            "type": "Microsoft.Resources/deployments",
+            "apiVersion": "2026-06-01",
+            "name": "[concat(parameters('sqlManagedInstanceParams').managedInstances[copyIndex()].name, '-SecurityAlertPolicies')]",
+            "condition": "[parameters('sqlManagedInstanceParams').managedInstances[copyIndex()].deploy]",
+            "resourceGroup": "[parameters('globalParams').resourceGroup]",
+            "dependsOn": [],
+            "properties": {
+                "mode": "Incremental",
+                "parameters": {
+                    "name": {
+                        "value": "[parameters('sqlManagedInstanceParams').managedInstances[copyIndex()].name]"
+                    },
+                    "disabledAlerts": {
+                        "value": []
+                    },
+                    "emailAddresses": {
+                        "value": "[parameters('sqlManagedInstanceParams').managedInstances[copyIndex()].alertPolicyEmailAddresses]"
+                    },
+                    "state": {
+                        "value": "[parameters('sqlManagedInstanceParams').managedInstances[copyIndex()].alertPolicyState]"
+                    },
+                    "retentionDays": {
+                        "value": "[parameters('sqlManagedInstanceParams').managedInstances[copyIndex()].securityAlertRetentionPeriod]"
+                    },
+                    "storageEndpoint": {
+                        "value": "[parameters('sqlManagedInstanceParams').managedInstances[copyIndex()].securityAlertStorageEndpoint]"
+                    }
+                },
+                "templateLink": {
+                    "uri": "[variables('sqlMISecurityAlertPoliciesTemplateUri')]"
+                }
+            },
+            "copy": {
+                "name": "sqlManagedInstanceSecAlertsCopy",
+                "count": "[length(parameters('sqlManagedInstanceParams').managedInstances)]"
+            }
+        },
+        {
+            "type": "Microsoft.Resources/deployments",
+            "apiVersion": "2026-06-01",
+            "name": "[concat(parameters('sqlManagedInstanceParams').managedInstances[copyIndex()].name, '-VulnerabilityAssessments')]",
+            "condition": "[parameters('sqlManagedInstanceParams').managedInstances[copyIndex()].deploy]",
+            "resourceGroup": "[parameters('globalParams').resourceGroup]",
+            "dependsOn": [
+                "sqlManagedInstanceSecAlertsCopy"
+            ],
+            "properties": {
+                "mode": "Incremental",
+                "parameters": {
+                    "name": {
+                        "value": "[parameters('sqlManagedInstanceParams').managedInstances[copyIndex()].name]"
+                    },
+                    "recurringScansEmails": {
+                        "value": "[parameters('sqlManagedInstanceParams').managedInstances[copyIndex()].vulnerabilityAssessmentEmails]"
+                    },
+                    "storageContainerPath": {
+                        "value": "[parameters('sqlManagedInstanceParams').managedInstances[copyIndex()].vulnerabilityStorageContainerPath]"
+                    }
+                },
+                "templateLink": {
+                    "uri": "[variables('sqlMIVulnerabilityAssessmentsTemplateUri')]"
+                }
+            },
+            "copy": {
+                "name": "sqlManagedInstanceVulnerabilityAssessmentsCopy",
+                "count": "[length(parameters('sqlManagedInstanceParams').managedInstances)]"
+            }
+        }
+    ],
+    "outputs": {}
+}
