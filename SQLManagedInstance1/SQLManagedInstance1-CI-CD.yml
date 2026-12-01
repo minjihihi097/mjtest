@@ -1,6 +1,6 @@
 name: $(TeamProject)-$(Build.DefinitionName)-$(SourceBranchName)-$(Date:yyyyMMdd)$(Rev:.r)
 
-trigger:
+trigger: none
   branches:
     include:
       - main
