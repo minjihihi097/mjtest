@@ -38,7 +38,9 @@
             },
             "securityAlertPolicyState": {
                 "value": "[parameters('sqlManagedInstanceParams').managedInstances[copyIndex()].alertPolicyState]"
-            }
+            },
+            "retentionDays": {"value": "[parameters('sqlManagedInstanceParams').managedInstances[copyIndex()].securityAlertRetentionPeriod]" },
+            "storageEndpoint": {"value": "[parameters('sqlManagedInstanceParams').managedInstances[copyIndex()].securityAlertStorageEndpoint]" }
         },
         "templateLink": {
             "uri": "[variables('sqlMISecurityAlertPoliciesTemplateUri')]"
