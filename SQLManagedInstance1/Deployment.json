@@ -36,9 +36,6 @@
                     "name": {
                         "value": "[parameters('sqlManagedInstanceParams').managedInstances[copyIndex()].name]"
                     },
-                    "disabledAlerts": {
-                        "value": []
-                    },
                     "emailAddresses": {
                         "value": "[parameters('sqlManagedInstanceParams').managedInstances[copyIndex()].alertPolicyEmailAddresses]"
                     },
