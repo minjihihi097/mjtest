@@ -54,6 +54,34 @@
         {
             "type": "Microsoft.Resources/deployments",
             "apiVersion": "2026-06-01",
+            "name": "[concat('Auth-', parameters('sqlManagedInstanceParams').managedInstances[copyIndex()].name,'-',parameters('sqlManagedInstanceParams').managedInstances[copyIndex()].vulnerabilityStorageAccount)]",
+            "condition": "[parameters('sqlManagedInstanceParams').managedInstances[copyIndex()].deploy]",
+            "dependsOn": [
+                "sqlManagedInstanceCopy"
+            ],
+            "resourceGroup": "[parameters('globalParams').resourceGroup]",
+            "properties": {
+                "mode": "Incremental",
+                "parameters": {
+                    "resourceType": { "value": "Microsoft.Storage/storageAccounts" },
+                    "description": { "value": "Grants Azure SQL Server Storage Blob Data Contributor access" },
+                    "principalId": { "value": "[reference(resourceId(parameters('globalParams').subscriptionId, parameters('globalParams').resourceGroup, 'Microsoft.Sql/managedInstances', parameters('sqlManagedInstanceParams').managedInstances[copyIndex()].name), '2022-05-01-preview', 'full').identity.principalId]" },
+                    "principalType": { "value": "servicePrincipal" },
+                    "resourceName": { "value": "[parameters('sqlManagedInstanceParams').managedInstances[copyIndex()].vulnerabilityStorageAccount]" },
+                    "roleDefinitionId": { "value": "ba92f5b4-2d11-453d-a403-e96b0029c9fe" }
+                },
+                "templateLink": {
+                    "uri": "[variables('authorizationTemplateUri')]"
+                }
+            },
+            "copy": {
+                "name": "sqlMInfrastructureAuthorisations",
+                "count": "[length(parameters('sqlManagedInstanceParams').managedInstances)]"
+            }
+        },
+        {
+            "type": "Microsoft.Resources/deployments",
+            "apiVersion": "2026-06-01",
             "name": "[concat(parameters('sqlManagedInstanceParams').managedInstances[copyIndex()].name,'-VulnerabilityAssessments')]",
             "condition": "[parameters('sqlManagedInstanceParams').managedInstances[copyIndex()].deploy]",
             "resourceGroup": "[parameters('globalParams').resourceGroup]",
