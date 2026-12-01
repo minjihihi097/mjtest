@@ -63,9 +63,9 @@
                         "alertPolicyState": "Enabled",
                         "alertPolicyEmailAddresses": "minjich@mjrealcorp.onmicrosoft.com",
                         "securityAlertRetentionPeriod": 0,
-                        "securityAlertStorageEndpoint": "https://test0907mj.blob.core.windows.net/",
-                        "vulnerabilityStorageAccount": "test0907mj",
-                        "vulnerabilityStorageContainerPath": "https://test0907mj.blob.core.windows.net/vulnerability-assessment/",
+                        "securityAlertStorageEndpoint": "https://blobjapneasemj.blob.core.windows.net/",
+                        "vulnerabilityStorageAccount": "blobjapneasemj",
+                        "vulnerabilityStorageContainerPath": "https://blobjapneasemj.blob.core.windows.net/vulnerability-assessment/",
                         "vulnerabilityAssessmentEmails": "minjich@mjrealcorp.onmicrosoft.com"
                     }
                 ]
