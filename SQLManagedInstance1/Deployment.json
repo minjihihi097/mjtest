@@ -20,6 +20,7 @@
     },
     "variables": {
         "sqlMISecurityAlertPoliciesTemplateUri": "[uri(parameters('_artifactsLocation'), concat('Templates/SQL/ManagedInstances/SecurityAlertPolicies/Latest/deployment.json', parameters('_artifactsLocationSasToken')))]",
+        "authorizationTemplateUri": "[uri(parameters('_artifactsLocation'), concat('Templates/Authorization/RoleAssignments/Latest/deployment.json', parameters('_artifactsLocationSasToken')))]",
         "sqlMIVulnerabilityAssessmentsTemplateUri": "[uri(parameters('_artifactsLocation'), concat('Templates/SQL/ManagedInstances/VulnerabilityAssessments/Latest/deployment.json', parameters('_artifactsLocationSasToken')))]"
     },
     "resources": [
