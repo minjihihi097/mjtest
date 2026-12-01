@@ -57,10 +57,7 @@
             "apiVersion": "2026-06-01",
             "name": "[concat('Auth-', parameters('sqlManagedInstanceParams').managedInstances[copyIndex()].name,'-',parameters('sqlManagedInstanceParams').managedInstances[copyIndex()].vulnerabilityStorageAccount)]",
             "condition": "[parameters('sqlManagedInstanceParams').managedInstances[copyIndex()].deploy]",
-            "dependsOn": [
-                "sqlManagedInstanceCopy"
-            ],
-            "resourceGroup": "[parameters('globalParams').resourceGroup]",
+                    "resourceGroup": "[parameters('globalParams').resourceGroup]",
             "properties": {
                 "mode": "Incremental",
                 "parameters": {
